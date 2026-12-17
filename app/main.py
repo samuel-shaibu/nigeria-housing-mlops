@@ -21,6 +21,12 @@ except Exception as e:
 def home():
     return "Nigeria Housing Price Predictor is Live!"
 
+
+@app.route('/health')
+def health():
+    return {"status": "ok"}
+
+
 # The API aspect
 @app.route('/predict', methods=['POST'])
 def predict():

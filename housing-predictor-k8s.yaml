@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: housing-predictor
+  labels:
+    app: housing-predictor
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: housing-predictor
+  template:
+    metadata:
+      labels:
+        app: housing-predictor
+    spec:
+      containers:
+        - name: housing-predictor
+          image: docker.io/library/housing-predictor:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 7860
+          env:
+            - name: PORT
+              value: "7860"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 7860
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 7860
+            initialDelaySeconds: 10
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: housing-predictor-service
+spec:
+  type: NodePort
+  selector:
+    app: housing-predictor
+  ports:
+    - port: 80
+      targetPort: 7860
+      nodePort: 30080
