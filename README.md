@@ -9,7 +9,7 @@ pinned: false
 
 # Nigeria Housing Price Predictor (End-to-End MLOps)
 
-[![GitHub Actions CI](https://github.com/samuel-shaibu/nigeria-housing-mlops/actions/workflows/python-app.yml/badge.svg)](https://github.com/samuel-shaibu/nigeria-housing-mlops/actions)
+[![MLOps End-to-End Pipeline](https://github.com/samuel-shaibu/nigeria-housing-mlops/actions/workflows/ci.yml/badge.svg)](https://github.com/samuel-shaibu/nigeria-housing-mlops/actions/workflows/ci.yml)
 
 An end-to-end **Machine Learning Microservice** that predicts housing prices in Nigeria using real-world data.  
 This project demonstrates **production-grade MLOps practices**, including automated data pipelines, containerization, CI integration, and model deployment.
