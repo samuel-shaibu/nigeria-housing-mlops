@@ -50,10 +50,12 @@ graph LR
 ### **API**
 
 * Flask (RESTful Microservice)
+* Gunicorn (production WSGI server)
 
-### **Containerization**
+### **Containerization & Orchestration**
 
-* Docker (Multi-stage builds, Slim images)
+* Docker (slim image, Tini init)
+* Kubernetes (k3s) with health probes and replicas
 
 ### **CI/CD**
 
@@ -71,17 +73,17 @@ You can run this project using **Docker (recommended)** or directly via **Python
 
 ---
 
-### **Option 1: Using Docker (Production Simulation)**
+### **Option 1: Using Docker**
 
-Ensure Docker Desktop is running.
+Train the model first (the `.pkl` is not stored in the repo), then:
 
 ```bash
-# 1. Build the lightweight container
+python model_development/train_model.py
 docker build -t housing-predictor .
-
-# 2. Run the container (Maps port 5000)
-docker run -p 5000:5000 housing-predictor
+docker run -p 7860:7860 housing-predictor
 ```
+
+The container runs the app with Gunicorn on port 7860.
 
 ---
 
@@ -102,26 +104,41 @@ python model_development/train_model.py
 python app/main.py
 ```
 
+### **Option 3: Kubernetes (k3s)**
+
+```bash
+docker build -t housing-predictor:latest .
+docker save housing-predictor:latest | sudo k3s ctr images import -
+sudo k3s kubectl apply -f housing-predictor-k8s.yaml
+curl localhost:30080/health
+```
+
+Scale and test self-healing:
+
+```bash
+sudo k3s kubectl scale deployment housing-predictor --replicas=3
+sudo k3s kubectl delete pod <pod-name>
+```
 ---
 
 ## ⚡ API Usage
 
-Once the server is running at **[http://localhost:5000](http://localhost:5000)**, you can request predictions.
+Once the server is running at **http://localhost:7860**, you can check its health and request predictions.
 
-### **Endpoint**
+### **Endpoints**
 
 ```
-POST /predict
+GET  /health      Returns {"status": "ok"} when the service is up
+POST /predict     Returns a predicted price for the given property
 ```
-
----
 
 ### **Example Request (cURL)**
 
 ```bash
-curl -X POST http://127.0.0.1:5000/predict \
+curl -X POST http://localhost:7860/predict \
      -H "Content-Type: application/json" \
      -d '{"bedrooms": 4, "bathrooms": 4, "toilets": 5, "parking_space": 3, "town": "Lekki", "state": "Lagos"}'
+
 ```
 
 ---
