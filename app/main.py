@@ -51,6 +51,12 @@ def predict():
     except Exception as e:
         return jsonify({"error": str(e)}), 400
 
+@app.route('/ready')
+def ready():
+    if model is None:
+        return {"status": "model not loaded"}, 503
+    return {"status": "ready"}
+
 if __name__ == '__main__':
     # Hugging Face Spaces defaults to port 7860, allows overriding via PORT 
     import os
