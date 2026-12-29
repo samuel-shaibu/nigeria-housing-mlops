@@ -2,6 +2,9 @@
 from flask import Flask, request, jsonify
 import joblib
 import pandas as pd 
+import os
+import psycopg
+from psycopg.types.json import Json
 
 
 # initialize the flask app
@@ -27,6 +30,21 @@ def health():
     return {"status": "ok"}
 
 
+def log_prediction(data, prediction):
+    if not os.environ.get('DB_HOST'):
+        return  # no database here, e.g. CI
+    try:
+        with psycopg.connect(host=os.environ['DB_HOST'], dbname='predictions',
+                             user='postgres', password=os.environ['DB_PASSWORD'],
+                             connect_timeout=2) as conn:
+            conn.execute("""CREATE TABLE IF NOT EXISTS logs (
+                id SERIAL PRIMARY KEY, created_at TIMESTAMPTZ DEFAULT now(),
+                input JSONB, prediction DOUBLE PRECISION)""")
+            conn.execute("INSERT INTO logs (input, prediction) VALUES (%s, %s)",
+                         (Json(data), float(prediction)))
+    except Exception as e:
+        print(f"Logging failed: {e}", flush=True)
+
 # The API aspect
 @app.route('/predict', methods=['POST'])
 def predict():
@@ -42,6 +60,7 @@ def predict():
         input_df = pd.DataFrame([data])
         # make prediction
         prediction = model.predict(input_df)[0]
+        log_prediction(data, prediction) 
         # return JSON response
         return jsonify({
             'prediction': prediction,
