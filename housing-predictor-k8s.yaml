@@ -5,7 +5,7 @@ metadata:
   labels:
     app: housing-predictor
 spec:
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app: housing-predictor
@@ -16,16 +16,24 @@ spec:
     spec:
       containers:
         - name: housing-predictor
-          image: docker.io/library/housing-predictor:latest
+          image: docker.io/library/housing-predictor:v5
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 7860
           env:
             - name: PORT
               value: "7860"
+            - name: DB_HOST
+              value: postgres
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
+
           readinessProbe:
             httpGet:
-              path: /health
+              path: /ready
               port: 7860
             initialDelaySeconds: 5
             periodSeconds: 5
