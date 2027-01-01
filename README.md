@@ -184,3 +184,28 @@ pytest
 
 ---
 
+## Kubernetes Deployment (k3s)
+
+- Flask + gunicorn API with `/health` (liveness) and `/ready` (model loaded) checks
+- Autoscaling from 2 to 6 pods at 70% average CPU
+- Predictions logged to PostgreSQL (StatefulSet with persistent storage)
+
+### Run it
+
+```bash
+kubectl create secret generic postgres-secret --from-literal=POSTGRES_PASSWORD='your-password'
+docker build -t housing-predictor:v5 .
+docker save housing-predictor:v5 | sudo k3s ctr images import -
+kubectl apply -f postgres.yaml -f housing-predictor-k8s.yaml -f hpa.yaml
+```
+
+### Load testing (ApacheBench, 50 concurrent requests, 8-core machine)
+
+| Finding | Fix | Result |
+|---|---|---|
+| New DB connection per request | Reuse one connection per worker | 109 to 166 req/s |
+| Health checks timed out under load | Longer probe timeouts | No failed requests in 3 minutes |
+| 48 to 58% of CPU periods throttled | Removed CPU limit | 95th percentile 1810 to 1429 ms |
+| Suspected thread contention | One maths thread per worker | 89 to 101 req/s |
+
+The connection test used 1,000 requests. The last two comparisons ran for 180 seconds, so don't compare their throughput with the first.
