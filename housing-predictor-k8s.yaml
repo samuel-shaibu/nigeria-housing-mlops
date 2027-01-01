@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: housing-predictor
-          image: docker.io/library/housing-predictor:v4
+          image: docker.io/library/housing-predictor:v5
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 7860
